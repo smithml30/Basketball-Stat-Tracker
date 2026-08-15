@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Basketball Stat Tracker</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #111827;
+            color: white;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: orange;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .section {
+            background-color: #1f2937;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+        }
+
+        input,
+        select {
+            padding: 10px;
+            font-size: 16px;
+            margin: 5px;
+            border-radius: 6px;
+            border: none;
+        }
+
+        button {
+            padding: 12px 18px;
+            margin: 5px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .add-button {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        .point-button {
+            background-color: #f97316;
+            color: white;
+        }
+
+        .stat-button {
+            background-color: #16a34a;
+            color: white;
+        }
+
+        .reset-button {
+            background-color: #dc2626;
+            color: white;
+        }
+
+        .stats-display {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .stat-card {
+            background-color: #374151;
+            padding: 15px;
+            border-radius: 10px;
+            min-width: 130px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: orange;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th {
+            background-color: #f97316;
+            color: white;
+        }
+
+        th,
+        td {
+            border: 1px solid #4b5563;
+            padding: 10px;
+            text-align: center;
+        }
+
+        tr:nth-child(even) {
+            background-color: #374151;
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🏀 Basketball Stat Tracker</h1>
+
+    <!-- Add Player -->
+
+    <div class="section">
+
+        <h2>Add Player</h2>
+
+        <input
+            type="text"
+            id="playerName"
+            placeholder="Enter player name"
+        >
+
+        <button
+            class="add-button"
+            onclick="addPlayer()"
+        >
+            Add Player
+        </button>
+
+    </div>
+
+
+    <!-- Select Player -->
+
+    <div class="section">
+
+        <h2>Select Player</h2>
+
+        <select
+            id="playerSelect"
+            onchange="displayPlayerStats()"
+        >
+
+            <option value="">
+                Select Player
+            </option>
+
+        </select>
+
+    </div>
+
+
+    <!-- Stat Buttons -->
+
+    <div class="section">
+
+        <h2>Update Stats</h2>
+
+        <div class="buttons">
+
+            <button
+                class="point-button"
+                onclick="addStat('points', 1)"
+            >
+                +1 Point
+            </button>
+
+            <button
+                class="point-button"
+                onclick="addStat('points', 2)"
+            >
+                +2 Points
+            </button>
+
+            <button
+                class="point-button"
+                onclick="addStat('points', 3)"
+            >
+                +3 Points
+            </button>
+
+            <button
+                class="stat-button"
+                onclick="addStat('steals', 1)"
+            >
+                +1 Steal
+            </button>
+
+            <button
+                class="stat-button"
+                onclick="addStat('rebounds', 1)"
+            >
+                +1 Rebound
+            </button>
+
+            <button
+                class="stat-button"
+                onclick="addStat('assists', 1)"
+            >
+                +1 Assist
+            </button>
+
+            <button
+                class="stat-button"
+                onclick="addStat('blocks', 1)"
+            >
+                +1 Block
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- Individual Player Stats -->
+
+    <div class="section">
+
+        <h2>Player Stats</h2>
+
+        <div class="stats-display">
+
+            <div class="stat-card">
+                Points
+                <div
+                    id="points"
+                    class="stat-number"
+                >
+                    0
+                </div>
+            </div>
+
+            <div class="stat-card">
+                Steals
+                <div
+                    id="steals"
+                    class="stat-number"
+                >
+                    0
+                </div>
+            </div>
+
+            <div class="stat-card">
+                Rebounds
+                <div
+                    id="rebounds"
+                    class="stat-number"
+                >
+                    0
+                </div>
+            </div>
+
+            <div class="stat-card">
+                Assists
+                <div
+                    id="assists"
+                    class="stat-number"
+                >
+                    0
+                </div>
+            </div>
+
+            <div class="stat-card">
+                Blocks
+                <div
+                    id="blocks"
+                    class="stat-number"
+                >
+                    0
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- All Players -->
+
+    <div class="section">
+
+        <h2>All Players</h2>
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>Player</th>
+                    <th>Points</th>
+                    <th>Steals</th>
+                    <th>Rebounds</th>
+                    <th>Assists</th>
+                    <th>Blocks</th>
+                </tr>
+
+            </thead>
+
+            <tbody id="statsTable">
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- Reset -->
+
+    <div class="section">
+
+        <button
+            class="reset-button"
+            onclick="resetGame()"
+        >
+            Reset Game
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    // Stores all player information
+
+    let players = {};
+
+
+    // --------------------------
+    // Add Player
+    // --------------------------
+
+    function addPlayer() {
+
+        let input =
+            document.getElementById("playerName");
+
+        let name = input.value.trim();
+
+
+        if (name === "") {
+
+            alert("Enter a player's name.");
+
+            return;
+        }
+
+
+        if (players[name]) {
+
+            alert("That player already exists.");
+
+            return;
+        }
+
+
+        players[name] = {
+
+            points: 0,
+            steals: 0,
+            rebounds: 0,
+            assists: 0,
+            blocks: 0
+
+        };
+
+
+        input.value = "";
+
+
+        updatePlayerList();
+
+        updateTable();
+
+
+        document.getElementById(
+            "playerSelect"
+        ).value = name;
+
+
+        displayPlayerStats();
+    }
+
+
+    // --------------------------
+    // Update Player Dropdown
+    // --------------------------
+
+    function updatePlayerList() {
+
+        let select =
+            document.getElementById(
+                "playerSelect"
+            );
+
+
+        select.innerHTML =
+            '<option value="">Select Player</option>';
+
+
+        for (let name in players) {
+
+            let option =
+                document.createElement(
+                    "option"
+                );
+
+
+            option.value = name;
+
+            option.textContent = name;
+
+
+            select.appendChild(option);
+        }
+    }
+
+
+    // --------------------------
+    // Add Stat
+    // --------------------------
+
+    function addStat(stat, amount) {
+
+        let player =
+            document.getElementById(
+                "playerSelect"
+            ).value;
+
+
+        if (player === "") {
+
+            alert("Select a player first.");
+
+            return;
+        }
+
+
+        players[player][stat] += amount;
+
+
+        displayPlayerStats();
+
+        updateTable();
+    }
+
+
+    // --------------------------
+    // Display Current Player
+    // --------------------------
+
+    function displayPlayerStats() {
+
+        let player =
+            document.getElementById(
+                "playerSelect"
+            ).value;
+
+
+        if (player === "") {
+
+            document.getElementById(
+                "points"
+            ).textContent = 0;
+
+            document.getElementById(
+                "steals"
+            ).textContent = 0;
+
+            document.getElementById(
+                "rebounds"
+            ).textContent = 0;
+
+            document.getElementById(
+                "assists"
+            ).textContent = 0;
+
+            document.getElementById(
+                "blocks"
+            ).textContent = 0;
+
+            return;
+        }
+
+
+        let stats = players[player];
+
+
+        document.getElementById(
+            "points"
+        ).textContent = stats.points;
+
+
+        document.getElementById(
+            "steals"
+        ).textContent = stats.steals;
+
+
+        document.getElementById(
+            "rebounds"
+        ).textContent = stats.rebounds;
+
+
+        document.getElementById(
+            "assists"
+        ).textContent = stats.assists;
+
+
+        document.getElementById(
+            "blocks"
+        ).textContent = stats.blocks;
+    }
+
+
+    // --------------------------
+    // Update Stats Table
+    // --------------------------
+
+    function updateTable() {
+
+        let table =
+            document.getElementById(
+                "statsTable"
+            );
+
+
+        table.innerHTML = "";
+
+
+        for (let name in players) {
+
+            let stats = players[name];
+
+
+            let row =
+                document.createElement("tr");
+
+
+            row.innerHTML = `
+
+                <td>${name}</td>
+
+                <td>${stats.points}</td>
+
+                <td>${stats.steals}</td>
+
+                <td>${stats.rebounds}</td>
+
+                <td>${stats.assists}</td>
+
+                <td>${stats.blocks}</td>
+
+            `;
+
+
+            table.appendChild(row);
+        }
+    }
+
+
+    // --------------------------
+    // Reset Game
+    // --------------------------
+
+    function resetGame() {
+
+        let answer =
+            confirm(
+                "Are you sure you want to reset all game stats?"
+            );
+
+
+        if (answer) {
+
+            players = {};
+
+
+            updatePlayerList();
+
+            updateTable();
+
+            displayPlayerStats();
+        }
+    }
+
+</script>
+
+</body>
+</html>
