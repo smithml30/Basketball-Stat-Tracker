@@ -127,6 +127,9 @@
     .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
     .stat { min-height: 58px; padding: 10px 6px; background: var(--green); }
     .stat span { display: block; font-size: 1.3rem; line-height: 1; }
+    .minus-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .minus { min-height: 48px; padding: 8px 5px; color: #fecaca; background: #54242c; border: 1px solid #913b48; }
+    .minus span { display: block; font-size: 1.05rem; }
     button:disabled { cursor: not-allowed; filter: grayscale(.6); opacity: .45; }
 
     .table-card { padding: 20px; overflow: hidden; }
@@ -139,7 +142,11 @@
     th:first-child, td:first-child { text-align: left; }
     tbody tr:last-child td { border-bottom: 0; }
     tbody tr.active { background: rgba(255, 138, 31, .1); }
-    .select-player { padding: 7px 10px; background: var(--blue); font-size: .78rem; }
+    .row-actions { white-space: nowrap; }
+    .row-actions button + button { margin-left: 6px; }
+    .select-player, .remove-player { padding: 7px 10px; font-size: .78rem; }
+    .select-player { background: var(--blue); }
+    .remove-player { background: var(--red); }
     .empty { padding: 28px; color: var(--muted); text-align: center !important; }
     .status { min-height: 1.3em; margin: 10px 0 0; color: var(--muted); font-size: .85rem; }
 
@@ -148,6 +155,7 @@
       header { align-items: flex-start; }
       .setup-grid, .tracker { grid-template-columns: 1fr; }
       .stat-grid { grid-template-columns: repeat(2, 1fr); }
+      .minus-grid { grid-template-columns: repeat(2, 1fr); }
       .controls, .player-body { padding: 18px; }
     }
 
@@ -225,6 +233,16 @@
             <button class="stat tracker-button" data-stat="blocks" data-amount="1"><span>+1</span>Block</button>
           </div>
         </div>
+        <div class="group">
+          <h2>Correct a stat</h2>
+          <div class="minus-grid">
+            <button class="minus tracker-button" data-stat="points" data-amount="-1"><span>−1</span>Point</button>
+            <button class="minus tracker-button" data-stat="steals" data-amount="-1"><span>−1</span>Steal</button>
+            <button class="minus tracker-button" data-stat="rebounds" data-amount="-1"><span>−1</span>Rebound</button>
+            <button class="minus tracker-button" data-stat="assists" data-amount="-1"><span>−1</span>Assist</button>
+            <button class="minus tracker-button" data-stat="blocks" data-amount="-1"><span>−1</span>Block</button>
+          </div>
+        </div>
       </article>
     </section>
 
@@ -236,7 +254,7 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Player</th><th>PTS</th><th>STL</th><th>REB</th><th>AST</th><th>BLK</th><th></th></tr>
+            <tr><th>Player</th><th>PTS</th><th>STL</th><th>REB</th><th>AST</th><th>BLK</th><th>Actions</th></tr>
           </thead>
           <tbody id="statsTableBody"></tbody>
         </table>
@@ -315,10 +333,28 @@
       function addStat(stat, amount) {
         const player = activePlayer();
         if (!player || !Object.hasOwn(emptyStats(), stat)) return;
-        player[stat] += amount;
+        const previousValue = player[stat];
+        player[stat] = Math.max(0, player[stat] + amount);
+        if (player[stat] === previousValue && amount < 0) {
+          announce(`${player.name} already has zero ${stat}.`);
+          return;
+        }
         saveState();
         render();
-        announce(`${player.name}: ${stat} updated.`);
+        announce(`${player.name}: ${stat} ${amount > 0 ? "added" : "corrected"}.`);
+      }
+
+      function removePlayer(playerId) {
+        const player = state.players.find(item => item.id === playerId);
+        if (!player || !window.confirm(`Remove ${player.name} and all of their stats?`)) return;
+        const removedIndex = state.players.findIndex(item => item.id === playerId);
+        state.players = state.players.filter(item => item.id !== playerId);
+        if (state.activeId === playerId) {
+          state.activeId = state.players[Math.min(removedIndex, state.players.length - 1)]?.id || null;
+        }
+        saveState();
+        render();
+        announce(`${player.name} removed from the roster.`);
       }
 
       function resetGame() {
@@ -356,6 +392,7 @@
           if (player.id === state.activeId) row.className = "active";
           row.append(cell(player.name), cell(player.points), cell(player.steals), cell(player.rebounds), cell(player.assists), cell(player.blocks));
           const actionCell = document.createElement("td");
+          actionCell.className = "row-actions";
           const button = document.createElement("button");
           button.type = "button";
           button.className = "select-player";
@@ -368,6 +405,13 @@
             announce(`${player.name} selected.`);
           });
           actionCell.appendChild(button);
+          const removeButton = document.createElement("button");
+          removeButton.type = "button";
+          removeButton.className = "remove-player";
+          removeButton.textContent = "Remove";
+          removeButton.setAttribute("aria-label", `Remove ${player.name}`);
+          removeButton.addEventListener("click", () => removePlayer(player.id));
+          actionCell.appendChild(removeButton);
           row.appendChild(actionCell);
           tableBody.appendChild(row);
         });

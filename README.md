@@ -17,3 +17,7 @@ This folder is ready to publish with GitHub Pages. It is a standalone Progressiv
 - Android: open the published site in Chrome, open the menu, then tap **Install app** or **Add to Home screen**.
 
 Stats are stored locally on each device and are available offline after the app has loaded once.
+
+## Updating an existing GitHub Pages site
+
+Upload the updated files to the same repository and choose **Commit changes**. GitHub Pages will redeploy automatically. On an installed phone app, close and reopen the app while connected to the internet to receive the update.
